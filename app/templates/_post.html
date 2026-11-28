@@ -1,0 +1,26 @@
+﻿<table class="table table-hover">
+    <tr>
+        <td width="70px">
+            <a href="{{ url_for('user', username=post.author.username) }}">
+                <img src="{{ post.author.avatar(70) }}" />
+            </a>
+        </td>
+        <td>
+            <a href="{{ url_for('user', username=post.author.username) }}">
+                {{ post.author.username }}
+            </a>
+            said {{ moment(post.timestamp).fromNow() }}:
+            <br>
+            {{ post.body }}
+            {% if post.user_id == current_user.id %}
+            <div class="mt-2">
+                <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('edit_post', id=post.id) }}">Edit</a>
+                <form action="{{ url_for('delete_post', id=post.id) }}" method="post" class="d-inline">
+                    {{ delete_form.hidden_tag() }}
+                    {{ delete_form.submit(value='Delete', class_='btn btn-sm btn-outline-danger', onclick="return confirm('Delete this post?');") }}
+                </form>
+            </div>
+            {% endif %}
+        </td>
+    </tr>
+</table>
