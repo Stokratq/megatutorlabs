@@ -5,4 +5,5 @@ app.db
 instance/
 logs/
 .idea/
-*.zip
+*.zipcelery-broker.sqlite
+celery-broker.sqlite

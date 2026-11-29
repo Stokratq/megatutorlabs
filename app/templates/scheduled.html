@@ -1,0 +1,10 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+<h1>Scheduled posts</h1>
+{% for post in posts %}
+{% include '_post.html' %}
+{% else %}
+<p>You have no scheduled posts.</p>
+{% endfor %}
+{% endblock %}

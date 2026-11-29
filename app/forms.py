@@ -1,10 +1,12 @@
-﻿from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, BooleanField, SubmitField
-from wtforms.validators import ValidationError, DataRequired, Email, EqualTo, Length
+﻿from datetime import datetime
+from flask_wtf import FlaskForm
 import sqlalchemy as sa
 from app import db
 from app.models import User
-from wtforms import StringField, PasswordField, BooleanField, SubmitField, TextAreaField
+from wtforms import StringField, PasswordField, BooleanField, SubmitField, TextAreaField, \
+    DateTimeLocalField
+from wtforms.validators import ValidationError, DataRequired, Email, EqualTo, Length, \
+    Optional
 
 class LoginForm(FlaskForm):
     username = StringField('Username', validators=[DataRequired()])
@@ -56,6 +58,19 @@ class EmptyForm(FlaskForm):
 
 
 class PostForm(FlaskForm):
+    post = TextAreaField('Say something', validators=[
+        DataRequired(), Length(min=1, max=140)])
+    publish_at = DateTimeLocalField('Publish at (leave empty to publish now)',
+                                    format='%Y-%m-%dT%H:%M',
+                                    validators=[Optional()])
+    submit = SubmitField('Submit')
+
+    def validate_publish_at(self, publish_at):
+        if publish_at.data is not None and publish_at.data <= datetime.now():
+            raise ValidationError('Please choose a time in the future.')
+
+
+class EditPostForm(FlaskForm):
     post = TextAreaField('Say something', validators=[
         DataRequired(), Length(min=1, max=140)])
     submit = SubmitField('Submit')

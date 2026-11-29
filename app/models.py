@@ -83,6 +83,11 @@ class User(UserMixin, db.Model):
                 Follower.id == self.id,
                 Author.id == self.id,
             ))
+            .where(sa.or_(
+                Follower.id == self.id,
+                Author.id == self.id,
+            ))
+            .where(Post.published == True)
             .group_by(Post)
             .order_by(Post.timestamp.desc())
         )
@@ -112,6 +117,8 @@ class Post(db.Model):
     timestamp: so.Mapped[datetime] = so.mapped_column(
         index=True, default=lambda: datetime.now(timezone.utc))
     user_id: so.Mapped[int] = so.mapped_column(sa.ForeignKey(User.id), index=True)
+    published: so.Mapped[bool] = so.mapped_column(
+        default=True, server_default=sa.true(), index=True)
 
     author: so.Mapped[User] = so.relationship(back_populates='posts')
 

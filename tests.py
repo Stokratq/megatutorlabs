@@ -95,6 +95,19 @@ class UserModelCase(unittest.TestCase):
         self.assertEqual(f3, [p3, p4])
         self.assertEqual(f4, [p4])
 
+    def test_scheduled_post(self):
+        from app.tasks import publish_post
+        u = User(username='john', email='john@example.com')
+        p = Post(body='scheduled post', author=u, published=False)
+        db.session.add_all([u, p])
+        db.session.commit()
+        self.assertEqual(db.session.scalars(u.following_posts()).all(), [])
+
+        publish_post(p.id)  # run the task directly, without a worker
+        db.session.refresh(p)  # the task used its own session, reload the post
+        self.assertTrue(p.published)
+        self.assertEqual(db.session.scalars(u.following_posts()).all(), [p])
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
